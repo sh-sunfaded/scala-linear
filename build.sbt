@@ -1,6 +1,6 @@
 ThisBuild / organization := "sh.sunfaded"
 ThisBuild / version := "0.1.0-SNAPSHOT"
-ThisBuild / scalaVersion := "2.13.14"
+ThisBuild / scalaVersion := "3.9.0"
 ThisBuild / scalacOptions ++= Seq(
   "-Xfatal-warnings",
   "-deprecation",
