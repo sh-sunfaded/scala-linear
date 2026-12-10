@@ -1,0 +1,70 @@
+# scala-linear 仕様書 v0.1
+
+2026-12-10 初版。線形〜ほぼ線形グラフアルゴリズムのScalaライブラリの仕様。固めながら随時更新する。正本はリポジトリ直下のこのファイル。
+
+## 1. 目的
+
+- JVM/Scalaエコシステムに欠けている線形〜ほぼ線形のグラフアルゴリズム基盤をScalaネイティブで提供する
+- 競合調査 (2026-12-10, graph-minor-toolトピックの価値マップ) で「JVMに強力な競合がいない」領域から攻めることを原則とする
+
+## 2. 背景
+
+- graph-minor-tool (マイナー判定ツール) の立ち上げ過程で、KPSほぼ線形マイナー判定 ([arXiv:2404.03958](https://arxiv.org/abs/2404.03958)) の部品となるほぼ線形基盤 (dynamic treewidth DS・ほぼ線形flow) がJVMに無いことが判明
+- 本人採決 (graph-minor-tool仕様会議第4回, 会議決定13/14) により、線形アルゴリズムライブラリは別プロジェクトとして独立させる
+
+## 3. スコープ
+
+### 3.1 第一スコープ (高優先)
+
+- dynamic treewidth DS のPoC (Korhonen et al. FOCS 2023, [arXiv:2304.01744](https://arxiv.org/abs/2304.01744) / log版 [arXiv:2504.02790](https://arxiv.org/abs/2504.02790))
+- ほぼ線形 max-flow / min-cost-flow (Chen et al. FOCS 2022, [arXiv:2203.00671](https://arxiv.org/abs/2203.00671))
+
+### 3.2 中期
+
+- treewidth近似 (Bodlaender 5-approx)
+- MSO/CMSO model checking (bounded treewidth) — dynamic treewidthの応用先
+- incremental graph algorithms
+
+### 3.3 後回し
+
+- 古典線形群 (SCC/橋/関節点/二重連結成分/planarity/MST/古典flow) — JGraphT 1.5.3 が強いため
+
+### 3.4 長期
+
+- Spark分散モジュール (別モジュールとして追加)
+
+## 4. 技術スタック
+
+- Scala 2.13.14 + sbt 1.10.7 + JDK 17
+- scalacOptions: -Xfatal-warnings / -deprecation / -feature / -unchecked
+- テスト: scalatest 3.2.19 (% Test)
+
+## 5. 開発規約
+
+tech-profile の厳格規約を継承する。
+
+- coverage >= 90%、mutation score >= 70%、fuzzとクラッシュテスト必須
+- seed付き乱数・時刻注入による決定性
+- any / as / 非null断言 / 空catch / Date.now 禁止
+
+## 6. リポジトリ運用
+
+- GitHub: [sh-sunfaded/scala-linear](https://github.com/sh-sunfaded/scala-linear) (public、SHA-256オブジェクト形式で作成済み、default branch = main、push権限あり)
+- 新規ファイルはローカルで整備し push_files で反映する
+- Google Drive にも一時保管する (本人許可済みの運用を踏襲)
+- コンパイル検証はこの環境にJVMが無いため devhost (NixOS) で後日実施
+
+## 7. ライセンス
+
+- LGPL (本人指示 2026-12-10)。バージョン指定がなかったため LGPL-3.0-only を採用。2.1系を望む場合は後で変更する
+
+## 8. ロードマップ
+
+- M1: スケルトン + テスト基盤 (この版: README/SPEC/build.sbt/build.properties/LICENSE のみ、src は空)
+- M2: dynamic treewidth DS のPoC
+- M3: ほぼ線形 max-flow
+- M4: 中期スコープへ
+
+## 9. 関連プロジェクト
+
+- graph-minor-tool: マイナー判定ツール。完成したら本ライブラリを部品として利用する (gmt-coreのグラフ構造の流用先は未決)
