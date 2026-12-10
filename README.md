@@ -24,13 +24,14 @@ libraryDependencies += "sh.sunfaded" %% "scala-linear" % "0.1.0"
 ## 設計方針
 
 - 価値マップ (graph-minor-toolトピックに正本) に基づき、JVM空白のほぼ線形基盤から着手する
-- 第一スコープ: dynamic treewidth DS のPoC ([arXiv:2304.01744](https://arxiv.org/abs/2304.01744)) からほぼ線形max-flow ([arXiv:2203.00671](https://arxiv.org/abs/2203.00671)) へ
-- 古典線形群 (SCC/橋/関節点/planarity等) はJGraphTが強いため後回し
+- 第一スコープ: dynamic treewidth DS のPoC ([arXiv:2504.02790](https://arxiv.org/abs/2504.02790)) からほぼ線形max-flow ([arXiv:2203.00671](https://arxiv.org/abs/2203.00671)) へ
+- 古典線形群 (SCC/橋/関節点/planarity等) は既存の高機能ライブラリが強いため後回し
 
 ## 制限
 
 - dynamic treewidth DS は treewidth <= k の約束 (promise) 下でのみ正しく動作する
-- 現在はソースを整備中でコンパイル検証は未実施 (この環境にJVM無し。devhostで後日実施)
+- 更新は辺の挿入/削除のみ対応 (頂点の挿入/削除は promise 外。arXiv:2504.02790準拠)
+- 現在はソースを整備中でコンパイル検証は未実施 (この環境にJava実行環境が無い。devhostで後日実施)
 
 ## テスト
 
