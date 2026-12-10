@@ -1,6 +1,6 @@
-# scala-linear 仕様書 v0.3
+# scala-linear 仕様書 v0.4
 
-2026-12-10 v0.3: 調査ループ1 (arXiv/Semantic Scholar API経由) の結果を3.1へ反映。v0.2: 単体ライブラリとして独立させる本人指示により Scala 2.13.14 から Scala 3.9 LTS へ移行 (4節)。正本はリポジトリ直下のこのファイル。
+2026-12-11 v0.4: 調査ループ2 (web/news検索 + GitHub code/repo検索 + arXiv) の結果を反映。v0.3: 調査ループ1 (arXiv/Semantic Scholar API経由) の結果を3.1へ反映。v0.2: 単体ライブラリとして独立させる本人指示により Scala 2.13.14 から Scala 3.9 LTS へ移行 (4節)。正本はリポジトリ直下のこのファイル。
 
 ## 1. 目的
 
@@ -11,6 +11,7 @@
 
 - graph-minor-tool (マイナー判定ツール) の立ち上げ過程で、KPSほぼ線形マイナー判定 ([arXiv:2404.03958](https://arxiv.org/abs/2404.03958)) の部品となるほぼ線形基盤 (dynamic treewidth DS・ほぼ線形flow) が存在しないことが判明
 - 本人採決 (graph-minor-tool仕様会議第4回, 会議決定13/14) により、線形アルゴリズムライブラリは別プロジェクトとして独立させる
+- 2026-12-11 追記: GitHub の code/repo 検索でも dynamic treewidth やほぼ線形フローの実装・ライブラリは0件 (論文メモのみ) で、JVM空白を実装レベルでも確認
 
 ## 3. スコープ
 
@@ -19,13 +20,13 @@
 - dynamic treewidth DS のPoC。対象論文は log版 [arXiv:2504.02790](https://arxiv.org/abs/2504.02790) v3 (2026-09-23改訂) に確定 (調査ループ1): 更新時間 2^{O(k)}·log n (真のpolylog)、分解幅 9k+8、著者自身「arguably simpler」と評する簡潔さがPoC向き。FOCS 2023版 [arXiv:2304.01744](https://arxiv.org/abs/2304.01744) (幅6k+5、更新時間 Õ_k(2^{√log n·loglog n}) の n^{o(1)} 系) は比較参照に留める
 - promise: treewidth <= k が保たれることに加え、更新は辺の挿入/削除のみ (両論文とも頂点の更新は非対応。中期以降に拡張検討)
 - dynamic DP scheme (dynamic Courcelle 等) の保守は当面スコープ外。中期の MSO/CMSO model checking (3.2) と接続する
-- ほぼ線形 max-flow / min-cost-flow (Chen et al. FOCS 2022, [arXiv:2203.00671](https://arxiv.org/abs/2203.00671), DOI: [10.1109/FOCS54457.2022.00064](https://doi.org/10.1109/FOCS54457.2022.00064)): 枠組みは approximate undirected minimum-ratio cycle を m^{1+o(1)} 回反復し各々を amortized m^{o(1)} で処理する方式で、核はその処理に使う dynamic graph DS。M3では厳密なm^{1+o(1)}は狙わず、反復フレームの単純化版PoCから着手し、DS部品はM2と共有する
+- ほぼ線形 max-flow / min-cost-flow: 第一実装候補は [arXiv:2609.23852](https://arxiv.org/abs/2609.23852) (Sulser 2026-09, min-ratio cycle を dynamic distance oracle から線形性で直接抽出する単純・高速なソルバ、incremental graphへも拡張を主張)。原論文 [arXiv:2203.00671](https://arxiv.org/abs/2203.00671) (Chen et al. FOCS 2022, DOI: [10.1109/FOCS54457.2022.00064](https://doi.org/10.1109/FOCS54457.2022.00064)) は枠組みの参照に留める。M3では厳密なm^{1+o(1)}は狙わず単純化PoCから着手し、DS部品はM2と共有する
 
 ### 3.2 中期
 
 - treewidth近似 (Bodlaender 5-approx)
-- MSO/CMSO model checking (bounded treewidth): dynamic treewidthの応用先
-- incremental graph algorithms
+- MSO/CMSO model checking (bounded treewidth): dynamic treewidthの応用先。2026-12-11調査で dynamic Courcelle の実装ライブラリは現時点で存在せず (関連論文 [arXiv:2607.11230](https://arxiv.org/abs/2607.11230), [arXiv:2608.20175](https://arxiv.org/abs/2608.20175) は静的理論のみ)、[arXiv:2504.02790](https://arxiv.org/abs/2504.02790) のデータ構造が唯一の道筋
+- incremental graph algorithms (2609.23852 は incremental graph への拡張も主張)
 
 ### 3.3 後回し
 
@@ -77,3 +78,4 @@ tech-profile の厳格規約を継承する。
 - v0.1 (2026-12-10): 初版。Scala 2.13.14 + sbt 1.10.7 + JDK 17
 - v0.2 (2026-12-10): 本人指示により Scala 3.9 LTS (3.9.0) + sbt 2.1.2 + JDK 17以上へ移行。厳格開発規約は継続
 - v0.3 (2026-12-10): 調査ループ1 (Scholar Gateway枯渇のため arXiv abs/HTML + Semantic Scholar API を open_url 経由で取得、rinka未認証) の結果を3.1へ反映。dynamic treewidth DS の対象論文を log版 arXiv:2504.02790 v3 に確定、promise を辺の挿入/削除のみに限定、max-flow は minimum-ratio cycle 反復の単純化PoC + M2とのデータ構造共有、を明記
+- v0.4 (2026-12-11): 調査ループ2 (unified_search web/news + GitHub code/repo検索 + arXiv abs)。先行実装なしを実装レベルで確認 (code/repoとも0件)、M3第一候補を arXiv:2609.23852 (min-ratio cycles from distance oracles) へ変更、3.2のMSO/CMSO空白を確認
